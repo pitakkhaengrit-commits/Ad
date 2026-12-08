@@ -18,7 +18,8 @@
     "productName": "JuneadKit",
     "win": {
       "target": "nsis",
-      "artifactName": "JuneadKit-Setup-${version}.${ext}"
+      "artifactName": "JuneadKit-Setup-${version}.${ext}",
+      "icon": "icon.ico"
     },
     "nsis": {
       "oneClick": false,
@@ -27,7 +28,8 @@
     "files": [
       "main.js",
       "index.html",
-      "package.json"
+      "package.json",
+      "icon.ico"
     ]
   }
 }
