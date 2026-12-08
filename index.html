@@ -1,0 +1,922 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+  :root { color-scheme: light dark; }
+  html, body { margin: 0; }
+  body { font-family: system-ui, sans-serif; }
+  img { max-width: 100%; }
+  [hidden] { display: none !important; }
+</style>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>จูนแอด คิต</title>
+<style>
+/* Layout: sticky input panel + stepwise output. Automotive-dark identity: carbon/graphite ground, dyno-orange accent */
+:root {
+  --bg: #ece9e4;
+  --surface: #ffffff;
+  --surface-2: #f7f5f0;
+  --surface-3: #eeeae2;
+  --ink: #17160f;
+  --ink-soft: #645f55;
+  --ink-faint: #928c7f;
+  --line: #ded8cc;
+  --line-strong: #cfc8ba;
+  --brand: #d2410a;        /* dyno orange */
+  --brand-soft: #fbe9df;
+  --accent: #d2410a;
+  --accent-ink: #ffffff;
+  --speed: #1d7fd4;        /* instrument blue */
+  --good: #1a9d6e;
+  --good-bg: #e6f5ee;
+  --warn: #b7791f;
+  --warn-bg: #fbf3e2;
+  --chip: #ece7df;
+  --radius: 14px;
+  --radius-sm: 9px;
+  --shadow: 0 1px 2px rgba(23,22,15,.07), 0 10px 28px rgba(23,22,15,.06);
+  --maxw: 1140px;
+  --font-head: "Space Grotesk", "Noto Sans Thai", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans Thai", "Noto Sans Thai", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #100f0b; --surface: #1c1a14; --surface-2: #161410; --surface-3: #221f17;
+    --ink: #f1ede4; --ink-soft: #a09a8c; --ink-faint: #6f695e;
+    --line: #2f2b22; --line-strong: #3f392d;
+    --brand: #ff6a2c; --brand-soft: #2a1710; --accent: #ff6a2c; --accent-ink: #160a04;
+    --speed: #4fa3f0; --good: #37c48c; --good-bg: #16281f; --warn: #e0b35a; --warn-bg: #2a2212;
+    --chip: #262219;
+    --shadow: 0 1px 2px rgba(0,0,0,.45), 0 10px 28px rgba(0,0,0,.4);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #100f0b; --surface: #1c1a14; --surface-2: #161410; --surface-3: #221f17;
+  --ink: #f1ede4; --ink-soft: #a09a8c; --ink-faint: #6f695e;
+  --line: #2f2b22; --line-strong: #3f392d;
+  --brand: #ff6a2c; --brand-soft: #2a1710; --accent: #ff6a2c; --accent-ink: #160a04;
+  --speed: #4fa3f0; --good: #37c48c; --good-bg: #16281f; --warn: #e0b35a; --warn-bg: #2a2212;
+  --chip: #262219;
+  --shadow: 0 1px 2px rgba(0,0,0,.45), 0 10px 28px rgba(0,0,0,.4);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: var(--maxw); margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 56px; }
+
+/* header */
+.masthead { padding-block: 28px 8px; }
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.eyebrow { font-family: var(--font-head); font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--brand); font-weight: 600; }
+h1 { font-family: var(--font-head); font-weight: 700; font-size: clamp(1.9rem, 6vw, 3rem); margin: 6px 0 4px; letter-spacing: -.02em; text-wrap: balance; }
+.sub { color: var(--ink-soft); max-width: 62ch; margin: 0; }
+.theme-btn { flex: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft); border-radius: 999px; width: 40px; height: 40px; cursor: pointer; font-size: 1.1rem; display: grid; place-items: center; }
+.theme-btn:hover { color: var(--ink); }
+
+/* grid */
+.grid { display: grid; grid-template-columns: 1fr; gap: 22px; margin-top: 22px; }
+@media (min-width: 920px) { .grid { grid-template-columns: 400px 1fr; align-items: start; } .panel-sticky { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); max-height: calc(100vh - 40px); overflow-y: auto; } }
+
+/* panel */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; }
+.panel h2 { font-family: var(--font-head); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 14px; display: flex; align-items: center; gap: 8px; }
+.panel h2 .num { background: var(--brand); color: #fff; width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; font-size: .72rem; }
+.panel h2:not(:first-child) { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+.field { margin-bottom: 14px; }
+.field > label { display: block; font-size: .8rem; font-weight: 600; margin-bottom: 6px; }
+.field .hint { font-size: .72rem; color: var(--ink-soft); font-weight: 400; }
+input[type=text], input[type=number], textarea, select { width: 100%; font-family: var(--font-body); font-size: .92rem; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; min-width: 0; }
+textarea { resize: vertical; min-height: 56px; line-height: 1.5; }
+input:focus, textarea:focus, select:focus { outline: 2px solid var(--brand); outline-offset: 1px; border-color: transparent; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-family: var(--font-body); font-size: .82rem; border: 1px solid var(--line); background: var(--chip); color: var(--ink-soft); border-radius: 999px; padding: 7px 13px; cursor: pointer; transition: all .12s ease; user-select: none; }
+.chip:hover { color: var(--ink); border-color: var(--ink-soft); }
+.chip[aria-pressed="true"] { background: var(--brand); color: #fff; border-color: var(--brand); font-weight: 600; }
+
+.gen-btn { width: 100%; font-family: var(--font-head); font-weight: 700; font-size: 1.02rem; color: var(--accent-ink); background: var(--accent); border: none; border-radius: 11px; padding: 15px; cursor: pointer; margin-top: 8px; letter-spacing: .01em; transition: transform .08s ease, filter .12s ease; }
+.gen-btn:hover { filter: brightness(1.06); }
+.gen-btn:active { transform: translateY(1px); }
+.gen-btn:disabled { opacity: .6; cursor: progress; }
+
+/* AI settings box */
+.ai-box { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2); overflow: hidden; }
+.ai-box summary { cursor: pointer; padding: 12px 14px; font-size: .86rem; font-weight: 600; color: var(--speed); list-style: none; user-select: none; }
+.ai-box summary::-webkit-details-marker { display: none; }
+.ai-box[open] summary { border-bottom: 1px solid var(--line); }
+.ai-inner { padding: 14px; }
+.ai-inner .field:last-of-type { margin-bottom: 8px; }
+.ai-warn { font-size: .74rem; color: var(--warn); margin: 6px 0 0; line-height: 1.45; }
+.ai-status { font-size: .82rem; margin: 10px 0 0; padding: 10px 12px; border-radius: var(--radius-sm); display: none; }
+.ai-status.show { display: block; }
+.ai-status.err { background: color-mix(in srgb, var(--brand) 12%, transparent); color: var(--brand); }
+.ai-status.ok { background: var(--good-bg); color: var(--good); }
+
+/* output */
+.section { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 18px; overflow: hidden; }
+.section-head { display: flex; align-items: center; gap: 10px; padding: 15px 18px; border-bottom: 1px solid var(--line); background: var(--surface-2); }
+.section-head .ico { font-size: 1.1rem; }
+.section-head h3 { font-family: var(--font-head); font-size: 1.02rem; margin: 0; letter-spacing: -.01em; flex: 1; }
+.section-head .tag { font-size: .72rem; color: var(--ink-soft); font-family: var(--font-mono); }
+.section-body { padding: 18px; }
+
+/* copyable row */
+.cp { display: flex; align-items: stretch; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; background: var(--surface-2); margin-bottom: 10px; }
+.cp-label { flex: none; width: 128px; padding: 10px 12px; font-size: .75rem; color: var(--ink-soft); background: var(--surface-3); border-right: 1px solid var(--line); display: flex; align-items: center; font-weight: 600; }
+.cp-val { flex: 1; padding: 10px 12px; font-size: .86rem; min-width: 0; word-break: break-word; display: flex; align-items: center; font-family: var(--font-mono); }
+.cp-btn { flex: none; border: none; border-left: 1px solid var(--line); background: var(--surface); color: var(--ink-soft); padding: 0 13px; cursor: pointer; font-size: .9rem; }
+.cp-btn:hover { color: var(--ink); background: var(--surface-3); }
+.cp-btn.done { color: var(--good); }
+@media (max-width: 460px){ .cp { flex-wrap: wrap; } .cp-label { width: 100%; border-right: none; border-bottom: 1px solid var(--line); } .cp-val { flex: 1 1 auto; } }
+
+/* tree */
+.tree { font-size: .9rem; }
+.tree .lvl0 { font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
+.tree .lvl1 { margin-left: 14px; padding-left: 14px; border-left: 2px solid var(--line-strong); padding-top: 8px; padding-bottom: 2px; }
+.tree .lvl1-title { font-weight: 600; display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+.tree .lvl2 { margin-left: 14px; padding-left: 14px; border-left: 2px dashed var(--line); font-size: .85rem; color: var(--ink-soft); padding-bottom: 4px; }
+.pill { font-size: .66rem; padding: 2px 8px; border-radius: 999px; font-weight: 600; letter-spacing: .02em; white-space: nowrap; }
+.pill.camp { background: var(--brand); color: #fff; }
+.pill.set { background: var(--good-bg); color: var(--good); }
+.pill.ad { background: var(--warn-bg); color: var(--warn); }
+
+/* tiles */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px,1fr)); gap: 12px; }
+.tile { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 14px; }
+.tile .k { font-size: .72rem; color: var(--ink-soft); margin-bottom: 4px; }
+.tile .v { font-family: var(--font-head); font-size: 1.5rem; font-weight: 700; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.tile .v small { font-size: .8rem; font-weight: 500; color: var(--ink-soft); }
+.tile .note { font-size: .7rem; color: var(--ink-faint); margin-top: 3px; }
+
+/* reco list */
+.reco { list-style: none; margin: 0; padding: 0; }
+.reco li { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: .88rem; }
+.reco li:last-child { border-bottom: none; }
+.reco .rk { flex: none; width: 118px; color: var(--ink-soft); font-size: .8rem; font-weight: 600; }
+.reco .rv { flex: 1; min-width: 0; }
+.reco .rv b { color: var(--ink); }
+
+.aud-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+.aud { font-size: .82rem; background: var(--surface-3); border: 1px solid var(--line); border-radius: 8px; padding: 6px 11px; }
+
+/* ad cards */
+.ad-card { border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; margin-bottom: 12px; }
+.ad-card-top { display: flex; justify-content: space-between; align-items: center; padding: 9px 13px; background: var(--surface-2); border-bottom: 1px solid var(--line); gap: 10px; }
+.ad-card-top .nm { font-family: var(--font-head); font-size: .74rem; font-weight: 600; color: var(--brand); text-transform: uppercase; letter-spacing: .03em; }
+.ad-copy-btn { font-size: .76rem; font-weight: 600; border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft); border-radius: 7px; padding: 4px 11px; cursor: pointer; flex: none; }
+.ad-copy-btn:hover { color: var(--ink); border-color: var(--ink-soft); }
+.ad-copy-btn.done { color: var(--good); border-color: var(--good); }
+.ad-copy-body { padding: 13px; }
+.ad-copy-text { font-size: .92rem; white-space: pre-wrap; word-break: break-word; margin: 0; }
+.ad-copy-foot { padding: 0 13px 11px; font-size: .7rem; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+
+/* checklist */
+.check { list-style: none; margin: 0; padding: 0; }
+.check li { display: flex; gap: 11px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.check li:last-child { border-bottom: none; }
+.check input { flex: none; margin-top: 3px; width: 18px; height: 18px; accent-color: var(--good); cursor: pointer; }
+.check label { font-size: .88rem; cursor: pointer; }
+.check label b { display: block; }
+.check label span { font-size: .78rem; color: var(--ink-soft); }
+.check li.checked label b { text-decoration: line-through; color: var(--ink-faint); }
+
+.export-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+.export-btn { font-family: var(--font-body); font-size: .85rem; font-weight: 600; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); border-radius: var(--radius-sm); padding: 10px 16px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
+.export-btn:hover { border-color: var(--ink-soft); }
+.export-btn.done { color: var(--good); border-color: var(--good); }
+
+.empty { border: 1.5px dashed var(--line); border-radius: var(--radius); padding: 48px 24px; text-align: center; color: var(--ink-soft); }
+.empty .big { font-size: 2.4rem; margin-bottom: 10px; }
+
+.callout { background: var(--warn-bg); border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent); border-radius: var(--radius-sm); padding: 13px 15px; font-size: .82rem; color: var(--ink); margin-bottom: 18px; line-height: 1.5; }
+.callout b { color: var(--warn); }
+.disclaimer { font-size: .72rem; color: var(--ink-soft); margin-top: 20px; line-height: 1.5; }
+.note-inline { font-size:.78rem; color: var(--speed); font-weight:600; margin-top: 4px; }
+</style>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Thai:wght@400;600&display=swap">
+</head>
+<body>
+
+<div class="wrap">
+  <header class="masthead">
+    <div class="topbar">
+      <div>
+        <div class="eyebrow">สร้างแคมเปญ Facebook · สายจูน ECU</div>
+        <h1>จูนแอด คิต</h1>
+        <p class="sub">เครื่องมือสร้างแคมเปญยกชุดสำหรับงานจูนรถโดยเฉพาะ — ครอบคลุมขายซอฟต์แวร์ รับจูน และขายอุปกรณ์ กรอกครั้งเดียวได้ครบทั้งโครงสร้าง งบ กลุ่มเป้าหมาย แคปชั่น และเช็กลิสต์ ก๊อปลง Ads Manager ได้เลย</p>
+      </div>
+      <button class="theme-btn" id="themeBtn" aria-label="สลับธีม" title="สลับธีม">◑</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- ===== INPUT ===== -->
+    <section class="panel panel-sticky" aria-label="ตั้งค่าแคมเปญ">
+      <h2><span class="num">1</span> สิ่งที่ขาย</h2>
+      <div class="field">
+        <label>ประเภทงาน</label>
+        <div class="chips" id="bizChips"></div>
+      </div>
+      <div class="field">
+        <label for="shop">ชื่อร้าน/เพจ <span class="hint">เว้นได้</span></label>
+        <input type="text" id="shop" placeholder="เช่น ชื่อร้านจูนของคุณ">
+      </div>
+      <div class="field">
+        <label for="brands">แบรนด์/โปรแกรมที่ขาย <span class="hint">ใส่ได้หลายตัว คั่นด้วย , (จุลภาค)</span></label>
+        <input type="text" id="brands" placeholder="เช่น EcuTek, KESS, Cobb, Dimsport">
+      </div>
+      <div class="field">
+        <label>วิธีชูแบรนด์ในแคปชั่น</label>
+        <div class="chips" id="brandModeChips"></div>
+      </div>
+      <div class="field">
+        <label>จุดขายของแบรนด์ <span class="hint">(เลือกได้หลายอัน)</span></label>
+        <div class="chips" id="brandSellChips"></div>
+      </div>
+      <div class="field">
+        <label for="benefit">จุดเด่นเพิ่มเติม <span class="hint">เว้นได้</span></label>
+        <textarea id="benefit" placeholder="เช่น จูนบนไดโน่จริง รับประกันผล ทีมมีประสบการณ์ 10 ปี"></textarea>
+      </div>
+      <div class="field">
+        <label for="price">ราคา/แพ็กเกจเริ่มต้น (บาท) <span class="hint">ไว้คำนวณงบ</span></label>
+        <input type="number" id="price" placeholder="เช่น 3500" min="0">
+      </div>
+
+      <h2><span class="num">2</span> กลุ่มรถ</h2>
+      <div class="field">
+        <label>เล็งรถแบบไหน <span class="hint">(เลือกได้หลายอัน)</span></label>
+        <div class="chips" id="vehChips"></div>
+      </div>
+
+      <h2><span class="num">3</span> จุดขาย</h2>
+      <div class="field">
+        <label>มุมที่ลูกค้าสนใจ <span class="hint">(เลือกได้หลายอัน = ได้แคปชั่นหลายตัว)</span></label>
+        <div class="chips" id="angleChips"></div>
+      </div>
+
+      <h2><span class="num">4</span> เป้าหมาย &amp; งบ</h2>
+      <div class="field">
+        <label>เป้าหมายแคมเปญ</label>
+        <div class="chips" id="objChips"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="budget">งบ/วัน (บาท)</label><input type="number" id="budget" value="300" min="0"></div>
+        <div class="field"><label for="days">รันกี่วัน</label><input type="number" id="days" value="3" min="1"></div>
+      </div>
+      <div class="field">
+        <label for="keyword">คำให้ลูกค้าทัก <span class="hint">คีย์เวิร์ด inbox</span></label>
+        <input type="text" id="keyword" placeholder='เช่น "จูน" หรือ "สนใจ"'>
+      </div>
+      <div class="field">
+        <label for="area">พื้นที่/จังหวัด <span class="hint">ถ้ามีหน้าร้าน</span></label>
+        <input type="text" id="area" placeholder="เช่น กรุงเทพ+ปริมณฑล หรือ ทั่วประเทศ">
+      </div>
+
+      <h2><span class="num">AI</span> ต่อ AI จริง <span class="hint" style="font-weight:400">(ไม่บังคับ)</span></h2>
+      <details class="ai-box" id="aiBox">
+        <summary>⚙️ ตั้งค่า AI — ให้ AI คิดแคปชั่นสด ๆ</summary>
+        <div class="ai-inner">
+          <div class="field">
+            <label>ผู้ให้บริการ AI</label>
+            <div class="chips" id="aiProviderChips"></div>
+          </div>
+          <div class="field">
+            <label for="aiKey">API Key <span class="hint">เก็บในเครื่องนี้เท่านั้น</span></label>
+            <input type="password" id="aiKey" placeholder="วาง API Key ที่นี่" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="aiModel">โมเดล</label>
+            <input type="text" id="aiModel" placeholder="เช่น claude-sonnet-4-5">
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:.82rem;cursor:pointer;margin-bottom:4px">
+            <input type="checkbox" id="aiRemember" style="width:16px;height:16px;accent-color:var(--brand)"> จำ API Key ไว้ในเครื่องนี้
+          </label>
+          <p class="ai-warn" id="aiEnvNote"></p>
+        </div>
+      </details>
+
+      <button class="gen-btn" id="aiBtn" style="background:var(--speed);margin-top:10px" hidden>🤖 ให้ AI คิดแคปชั่น</button>
+      <button class="gen-btn" id="genBtn">✦ สร้างแคมเปญ (เทมเพลต)</button>
+    </section>
+
+    <!-- ===== OUTPUT ===== -->
+    <section aria-label="ผลลัพธ์" id="output">
+      <div class="empty" id="emptyState">
+        <div class="big">🏁</div>
+        <p>เลือกสิ่งที่ขาย กลุ่มรถ และจุดขาย แล้วกด "สร้างแคมเปญยกชุด"</p>
+        <p style="font-size:.8rem;color:var(--ink-faint)">หน้านี้โหลดตัวอย่างงานจูนกระบะไว้แล้ว กดสร้างดูได้เลย</p>
+      </div>
+      <div id="result" hidden></div>
+    </section>
+  </div>
+</div>
+
+<script>
+/* theme */
+(function(){
+  const btn=document.getElementById('themeBtn'); let t=null;
+  try{ t=localStorage.getItem('tk-theme'); }catch(e){}
+  if(t) document.documentElement.setAttribute('data-theme', t);
+  btn.addEventListener('click', ()=>{
+    const cur=document.documentElement.getAttribute('data-theme');
+    const sysDark=window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const next=cur?(cur==='dark'?'light':'dark'):(sysDark?'light':'dark');
+    document.documentElement.setAttribute('data-theme', next);
+    try{ localStorage.setItem('tk-theme', next); }catch(e){}
+  });
+})();
+
+/* ---------- options ---------- */
+const BIZ = [
+  {id:'service', label:'รับจูนรถ (บริการ)'},
+  {id:'software', label:'ขายซอฟต์แวร์จูน'},
+  {id:'tool', label:'ขายอุปกรณ์จูน'},
+];
+const VEHS = [
+  {id:'pickup', label:'กระบะดีเซล'},
+  {id:'sport',  label:'เก๋ง/ซิ่งเบนซิน'},
+  {id:'family', label:'รถครอบครัว'},
+  {id:'moto',   label:'มอเตอร์ไซค์'},
+];
+const ANGLES = [
+  {id:'power',  label:'แรงม้า/แรงบิด'},
+  {id:'fuel',   label:'ประหยัดน้ำมัน'},
+  {id:'smooth', label:'ขับลื่น ไม่มีรอบหาย'},
+  {id:'unlock', label:'ปลดล็อคโรงรถ'},
+  {id:'proof',  label:'ผลไดโน่/รีวิว'},
+  {id:'safe',   label:'ปลอดภัย ไม่พังเครื่อง'},
+];
+const OBJS = [
+  {id:'msg',    label:'ทักแชท (Messages)', fbObj:'Messages / OUTCOME_ENGAGEMENT', note:'คนทักเข้า inbox'},
+  {id:'engage', label:'มีส่วนร่วม',         fbObj:'Engagement / OUTCOME_ENGAGEMENT', note:'เร่งไลก์คอมเมนต์'},
+  {id:'traffic',label:'ทราฟฟิก',            fbObj:'Traffic / OUTCOME_TRAFFIC', note:'ดึงไปเพจ/LINE'},
+  {id:'lead',   label:'เก็บเบอร์ (Leads)',  fbObj:'Leads / OUTCOME_LEADS', note:'ฟอร์มกรอกเบอร์'},
+];
+const BRAND_MODES = [
+  {id:'all',  label:'ชูทุกแบรนด์รวมกัน'},
+  {id:'each', label:'แยกทีละแบรนด์ 1 แอด'},
+];
+const BRAND_SELLS = [
+  {id:'models', label:'รองรับรุ่นรถเยอะ', phrase:'รองรับรถหลายรุ่นหลายยี่ห้อ'},
+  {id:'genuine',label:'ของแท้ ลิขสิทธิ์ถูกต้อง', phrase:'ของแท้ ลิขสิทธิ์ถูกต้อง 100%'},
+  {id:'easy',   label:'มืออาชีพใช้ง่าย', phrase:'เครื่องมือระดับมืออาชีพ ใช้งานง่าย'},
+  {id:'worth',  label:'ราคา/ค่าลิขสิทธิ์คุ้ม', phrase:'ค่าลิขสิทธิ์คุ้ม จ่ายครั้งเดียวใช้ยาว'},
+];
+const L = {
+  biz: Object.fromEntries(BIZ.map(x=>[x.id,x.label])),
+  veh: Object.fromEntries(VEHS.map(x=>[x.id,x.label])),
+  angle: Object.fromEntries(ANGLES.map(x=>[x.id,x.label])),
+};
+
+const AI_PROVIDERS = [
+  {id:'claude', label:'Claude', model:'claude-sonnet-4-5'},
+  {id:'openai', label:'ChatGPT (OpenAI)', model:'gpt-4o'},
+];
+const state = { biz:new Set(['service']), vehs:new Set(['pickup']), angles:new Set(['power','fuel','smooth']), obj:'msg', brandMode:'all', brandSells:new Set(['models','genuine']), aiProvider:'claude' };
+
+function buildChips(cid, items, type){
+  const c=document.getElementById(cid);
+  items.forEach(it=>{
+    const b=document.createElement('button'); b.className='chip'; b.type='button'; b.textContent=it.label; b.dataset.id=it.id;
+    const set = type==='biz'?state.biz:type==='veh'?state.vehs:type==='angle'?state.angles:type==='brandSell'?state.brandSells:null;
+    const single = type==='obj'?'obj':type==='brandMode'?'brandMode':type==='aiProvider'?'aiProvider':null;
+    const on = set?set.has(it.id):state[single]===it.id;
+    b.setAttribute('aria-pressed', on);
+    b.addEventListener('click', ()=>{
+      if(set){ if(set.has(it.id)) set.delete(it.id); else set.add(it.id); b.setAttribute('aria-pressed', set.has(it.id)); }
+      else {
+        state[single]=it.id; c.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed', x.dataset.id===it.id));
+        if(type==='aiProvider'){ const p=AI_PROVIDERS.find(x=>x.id===it.id); if(p) document.getElementById('aiModel').value=p.model; }
+      }
+    });
+    c.appendChild(b);
+  });
+}
+buildChips('bizChips', BIZ, 'biz');
+buildChips('vehChips', VEHS, 'veh');
+buildChips('angleChips', ANGLES, 'angle');
+buildChips('objChips', OBJS, 'obj');
+buildChips('brandModeChips', BRAND_MODES, 'brandMode');
+buildChips('brandSellChips', BRAND_SELLS, 'brandSell');
+buildChips('aiProviderChips', AI_PROVIDERS, 'aiProvider');
+
+/* ---------- copy engine (tuning-specific) ---------- */
+const E = {spark:'⚙️', point:'👉', fire:'🔥', check:'✅', chat:'💬', bolt:'⚡', chart:'📈', wrench:'🔧'};
+function pick(a,s){ return a[Math.abs(s)%a.length]; }
+function clean(s){ return (s||'').trim().replace(/\s+/g,' '); }
+
+/* describe what's being sold + for which vehicles, in natural Thai */
+function subjectPhrase(d){
+  const vlist = [...d.vehs].map(v=>L.veh[v]);
+  const vtxt = vlist.length? vlist.join(' / ') : 'รถของคุณ';
+  const isService = d.biz.has('service');
+  const isSoft = d.biz.has('software');
+  const isTool = d.biz.has('tool');
+  if(isService) return {noun:'จูน ECU', veh:vtxt, verb:'จูน'};
+  if(isSoft)    return {noun:'ซอฟต์แวร์จูน', veh:vtxt, verb:'ใช้'};
+  if(isTool)    return {noun:'ชุดอุปกรณ์จูน', veh:vtxt, verb:'ใช้'};
+  return {noun:'บริการจูน', veh:vtxt, verb:'จูน'};
+}
+
+/* build the list of caption jobs: angle × (brand or all), each with its own seed and label */
+function copyJobs(d){
+  const jobs=[];
+  if(d.brandMode==='each' && d.brands.length){
+    d.brands.forEach((br,bi)=>{
+      d.angles.forEach((a,ai)=>{
+        jobs.push({ angle:a.id, brand:br, seed:bi*13+ai*7+ai*ai+3, label:`${br} · ${L.angle[a.id]}` });
+      });
+    });
+  } else {
+    d.angles.forEach((a,ai)=>{
+      jobs.push({ angle:a.id, brand:null, seed:ai*7+ai*ai+3, label:L.angle[a.id] });
+    });
+  }
+  return jobs;
+}
+
+/* brandOverride: when in "each" mode we pass one brand name; otherwise use all brands joined */
+function buildCopy(angle, d, seed, brandOverride){
+  const sp = subjectPhrase(d);
+  const brandList = brandOverride!=null ? [brandOverride] : (d.brands||[]);
+  const brandName = brandList.length ? brandList.join(' / ') : '';
+  const brandTag = brandName ? `${brandName} ` : '';
+  const kw = d.keyword || 'จูน';
+  const veh = sp.veh;
+  // brand selling line, woven in when brands + selling points are chosen
+  const sells = (d.brandSells||[]).map(id=>{ const s=BRAND_SELLS.find(x=>x.id===id); return s?s.phrase:null; }).filter(Boolean);
+  let brandLine = '';
+  if(brandName && sells.length){
+    const sline = sells.slice(0, seed%2===0?2:sells.length).join(' · ');
+    brandLine = `\n${E.check} ${brandName} — ${sline}`;
+  } else if(brandName){
+    brandLine = `\n${E.check} ใช้ ${brandName} ของแท้`;
+  } else if(sells.length){
+    brandLine = `\n${E.check} ${sells.slice(0,2).join(' · ')}`;
+  }
+
+  const ctas = [
+    `${E.point} สนใจพิมพ์ "${kw}" ใต้โพสต์หรือทักแชท เดี๋ยวทีมงานเช็ครุ่นรถและเสนอราคาให้`,
+    `${E.chat} ทักแชทมาเลย บอกรุ่นรถ+ปีมา เดี๋ยวจัดแพ็กเกจที่เหมาะกับรถคุณ`,
+    `${E.point} อยากรู้ว่ารถคุณจูนได้แค่ไหน พิมพ์ "${kw}" มาถามได้เลย ตอบไว`,
+    `${E.chat} ส่งรุ่นรถมาทางแชท เดี๋ยวบอกว่าเพิ่มแรงได้เท่าไหร่ + ราคา`,
+  ];
+  const cta = pick(ctas, seed);
+  const bene = d.benefit ? `\n${E.check} ${d.benefit}` : '';
+
+  let hook='', body='';
+  switch(angle){
+    case 'power': {
+      const hooks = [
+        `${E.bolt} รถอืด เหยียบแล้วไม่ไป? จูนทีเดียวแรงขึ้นทันที`,
+        `เพิ่มแรงม้า-แรงบิด โดยไม่ต้องแตะเครื่อง`,
+        `${veh} ของคุณมีแรงซ่อนอยู่ แค่ยังไม่ถูกปลด`,
+      ];
+      hook = pick(hooks, seed);
+      body = `${E.spark} ${brandTag}${sp.noun}สำหรับ ${veh}\n${E.chart} ปรับจูนให้ออกแรงเต็มสมรรถนะ ออกตัวดี แซงทันใจ`;
+      break;
+    }
+    case 'fuel': {
+      const hooks = [
+        `${E.spark} น้ำมันแพง... จูนให้ประหยัดขึ้นคุ้มกว่าที่คิด`,
+        `ขับเท่าเดิม แต่เติมน้อยลง`,
+        `อยากให้รถกินน้ำมันน้อยลงไหม?`,
+      ];
+      hook = pick(hooks, seed);
+      body = `${E.wrench} ${brandTag}จูนปรับอัตราส่วนให้ ${veh} วิ่งนิ่มขึ้นและประหยัดขึ้น\n${E.chart} หลายคันคืนทุนค่าจูนจากน้ำมันที่ประหยัดได้`;
+      break;
+    }
+    case 'smooth': {
+      const hooks = [
+        `เกียร์กระตุก รอบหาย ออกตัวไม่ลื่น? แก้ได้ด้วยการจูน`,
+        `ขับแล้วลื่นไหล ไม่มีอาการรอบตก`,
+        `รถขับยาก ๆ จูนทีเดียวเปลี่ยนนิสัยรถเลย`,
+      ];
+      hook = pick(hooks, seed);
+      body = `${E.spark} ${brandTag}${sp.noun} ปรับการตอบสนองคันเร่งและเกียร์ให้ ${veh} ขับง่ายขึ้น\n${E.check} ลื่นตั้งแต่ออกตัวยันความเร็วเดินทาง`;
+      break;
+    }
+    case 'unlock': {
+      const hooks = [
+        `${E.bolt} ปลดล็อคค่าโรงงานที่กั๊กแรงรถคุณไว้`,
+        `รถใหม่ป้ายแดงก็ยังถูกล็อคแรงจากโรงงาน`,
+        `แรงที่หายไป...โรงงานกั๊กไว้ จูนคืนให้ได้`,
+      ];
+      hook = pick(hooks, seed);
+      body = `${E.spark} ${brandTag}จูนปรับค่าจากโรงงานของ ${veh} ให้รีดสมรรถนะออกมาเต็มที่\n${E.check} ปลอดภัย อยู่ในขอบเขตที่เครื่องรับได้`;
+      break;
+    }
+    case 'proof': {
+      const hooks = [
+        `${E.chart} ผลไดโน่จริง ไม่ได้มโน ตัวเลขขึ้นให้เห็น`,
+        `ลูกค้าจูนแล้วรีวิวเพียบ ดูผลก่อนตัดสินใจ`,
+        `จูนแล้วแรงขึ้นจริงไหม? ดูผลวัดก่อนเลย`,
+      ];
+      hook = pick(hooks, seed);
+      body = `${E.spark} ${brandTag}จูน ${veh} วัดผลบนเครื่องมือจริง before/after ชัดเจน${bene}`;
+      break;
+    }
+    case 'safe': {
+      const hooks = [
+        `${E.check} จูนแรงขึ้น แต่เครื่องไม่พัง — ทำถูกวิธี`,
+        `กลัวจูนแล้วเครื่องพัง? เราจูนแบบปลอดภัย`,
+        `แรงขึ้นได้ โดยไม่เสี่ยงเครื่อง ถ้าจูนกับมือโปร`,
+      ];
+      hook = pick(hooks, seed);
+      body = `${E.wrench} ${brandTag}จูน ${veh} โดยคุมค่าทุกตัวให้อยู่ในเซฟโซน\n${E.check} ประสบการณ์จริง ไม่ลองผิดลองถูกกับรถคุณ`;
+      break;
+    }
+  }
+  let text = `${hook}\n\n${body}${brandLine}${bene && angle!=='proof'?bene:''}\n\n${cta}`;
+  return { hook, text: text.replace(/\n{3,}/g,'\n\n').trim() };
+}
+
+/* ---------- gather ---------- */
+function gather(){
+  const brandArr = clean(brands.value).split(',').map(s=>s.trim()).filter(Boolean);
+  return {
+    biz: new Set(state.biz), vehs: new Set(state.vehs), angles: ANGLES.filter(a=>state.angles.has(a.id)),
+    shop: clean(shop.value), brands: brandArr, brandMode: state.brandMode, brandSells: new Set(state.brandSells),
+    benefit: clean(benefit.value), price: +price.value||0,
+    budget: +budget.value||0, days: +days.value||1, obj: state.obj,
+    keyword: clean(keyword.value), area: clean(area.value),
+  };
+}
+let LAST=null;
+function dateCode(){ const d=new Date(); return `${(d.getMonth()+1).toString().padStart(2,'0')}${d.getDate().toString().padStart(2,'0')}`; }
+function num(n){ return n.toLocaleString('en-US'); }
+
+/* ---------- render ---------- */
+function render(){
+  const d=gather(); LAST=d;
+  document.getElementById('emptyState').hidden=true;
+  const r=document.getElementById('result'); r.hidden=false;
+
+  const objInfo = OBJS.find(o=>o.id===d.obj);
+  const bizTxt = [...d.biz].map(b=>L.biz[b]).join(' + ') || 'จูนรถ';
+  const vehTxt = [...d.vehs].map(v=>L.veh[v]).join('/') || 'รถ';
+  const dc = dateCode();
+  const brandSlug = d.shop || (d.brands.length? d.brands.join('+') : 'ร้านจูน');
+  const campName = `[${dc}] ${brandSlug} · ${vehTxt} · ${objInfo.label}`;
+  const totalBudget = d.budget*d.days;
+  const area = d.area || 'ทั่วประเทศ';
+
+  // estimates — tuning is a high-ticket niche: higher CPM, fewer but warmer leads
+  const estCPM = d.obj==='lead'?160:d.obj==='msg'?140:110;
+  const estReach = Math.round(totalBudget/estCPM*1000);
+  const breakeven = d.price>0 ? Math.ceil(totalBudget/d.price) : null;
+
+  let html='';
+
+  html += `<div class="export-bar">
+    <button class="export-btn" id="copyAll">⧉ ก๊อปสรุปทั้งหมด</button>
+    <button class="export-btn" id="dlCsv">⧉ ก๊อปแคปชั่น (CSV)</button>
+  </div>`;
+
+  html += `<div class="callout">⚠️ <b>ตัวเลขประมาณการ</b> เป็นค่ากลางเพื่อช่วยตั้งงบ งานจูนเป็นสินค้าราคาสูง/เฉพาะกลุ่ม ยอดทักอาจน้อยแต่คุณภาพสูง เน้นดูที่ "ต้นทุนต่อข้อความ" และยอดปิดจริง ไม่ใช่จำนวนไลก์</div>`;
+
+  // STRUCTURE — one ad set per vehicle group so creative matches the audience
+  html += `<div class="section"><div class="section-head"><span class="ico">🗂️</span><h3>โครงสร้างแคมเปญ</h3><span class="tag">Campaign › Ad Set › Ad</span></div><div class="section-body">
+    <div class="tree"><div class="lvl0"><span class="pill camp">CAMPAIGN</span> ${escapeHtml(campName)}</div>`;
+  const vehArr = [...d.vehs].length? [...d.vehs] : ['pickup'];
+  vehArr.forEach(v=>{
+    html += `<div class="lvl1"><div class="lvl1-title"><span class="pill set">AD SET</span> ${escapeHtml(L.veh[v])} · ${escapeHtml(area)}</div>`;
+    d.angles.forEach((a,i)=> html += `<div class="lvl2"><span class="pill ad">AD ${i+1}</span> ${escapeHtml(L.veh[v])} · ${L.angle[a.id]}</div>`);
+    html += `</div>`;
+  });
+  html += `</div>
+    <div class="note-inline">💡 แยก 1 แอดเซ็ตต่อ 1 กลุ่มรถ เพราะคนขับกระบะกับคนขับรถซิ่งสนใจคนละมุม ครีเอทีฟจะได้ตรงกลุ่ม</div>
+    <div style="margin-top:14px">
+      ${cpRow('ชื่อแคมเปญ', campName)}
+      ${vehArr.map(v=>cpRow('ชื่อแอดเซ็ต', `${L.veh[v]} · ${area}`)).join('')}
+      ${cpRow('เป้าหมาย FB', objInfo.fbObj)}
+    </div>
+  </div></div>`;
+
+  // BUDGET
+  html += `<div class="section"><div class="section-head"><span class="ico">💰</span><h3>งบ &amp; ประมาณการ</h3><span class="tag">ประมาณการ</span></div><div class="section-body">
+    <div class="tiles">
+      <div class="tile"><div class="k">งบ/วัน</div><div class="v">${num(d.budget)}<small> ฿</small></div></div>
+      <div class="tile"><div class="k">งบรวม (${d.days} วัน)</div><div class="v">${num(totalBudget)}<small> ฿</small></div></div>
+      <div class="tile"><div class="k">เข้าถึงโดยประมาณ</div><div class="v">~${num(estReach)}</div><div class="note">CPM ~${estCPM}฿ (สายจูน)</div></div>
+      ${breakeven!==null?`<div class="tile"><div class="k">ปิดกี่งานถึงคุ้มงบ</div><div class="v">${num(breakeven)}<small> งาน</small></div><div class="note">ที่ ${num(d.price)}฿/งาน</div></div>`:''}
+    </div>
+    <ul class="reco" style="margin-top:16px">
+      <li><span class="rk">ประเภทงบ</span><span class="rv"><b>Daily budget</b> ที่แอดเซ็ต คุมแต่ละกลุ่มรถแยกกันได้</span></li>
+      <li><span class="rk">เริ่มต้น</span><span class="rv">งานจูนราคาสูง ปิดงานเดียวคุ้มหลายวัน — เริ่ม <b>${num(Math.max(150,d.budget))} ฿/วัน</b> ต่อกลุ่มรถ แล้วเทงบไปกลุ่มที่ปิดง่าย</span></li>
+      <li><span class="rk">วัดผล</span><span class="rv">ดู <b>ต้นทุนต่อข้อความ</b> เป็นหลัก ถ้าทัก 1 คน &lt; ${breakeven!==null?num(Math.round(d.price*0.1)):'~10%ของราคางาน'}฿ ถือว่าคุ้ม</span></li>
+      <li><span class="rk">เพิ่มงบ</span><span class="rv">เพิ่มทีละ <b>20–30%</b> ทุก 2–3 วัน เฉพาะแอดเซ็ตที่ต้นทุนต่อข้อความต่ำ</span></li>
+    </ul>
+  </div></div>`;
+
+  // AUDIENCE
+  const interests = suggestInterests(d);
+  html += `<div class="section"><div class="section-head"><span class="ico">🎯</span><h3>กลุ่มเป้าหมายที่แนะนำ</h3></div><div class="section-body">
+    <ul class="reco">
+      <li><span class="rk">อายุ</span><span class="rv"><b>${audienceAge(d)}</b></span></li>
+      <li><span class="rk">เพศ</span><span class="rv"><b>${audienceGender(d)}</b></span></li>
+      <li><span class="rk">พื้นที่</span><span class="rv"><b>${escapeHtml(area)}</b>${d.biz.has('service')?' — มีหน้าร้านให้ซอยรัศมีรอบอู่ คนในพื้นที่ปิดง่ายกว่า':''}</span></li>
+    </ul>
+    <div style="margin-top:14px;font-size:.8rem;color:var(--ink-soft);font-weight:600;margin-bottom:8px">ความสนใจ (Detailed Targeting) ลองใส่:</div>
+    <div class="aud-wrap">${interests.map(i=>`<span class="aud">${escapeHtml(i)}</span>`).join('')}</div>
+    <ul class="reco" style="margin-top:16px">
+      <li><span class="rk">แนะนำ</span><span class="rv">สายจูนเป็นกลุ่มเฉพาะ — <b>ซอยความสนใจตามยี่ห้อ/รุ่นรถ</b> ได้ผลดีกว่ากลุ่มกว้าง</span></li>
+      <li><span class="rk">รีมาร์เก็ต</span><span class="rv">เก็บ <b>คนที่ดูวิดีโอรีวิวจูน/ผลไดโน่ จบ 50%+</b> ไว้ยิงซ้ำ กลุ่มนี้ร้อนสุด</span></li>
+      <li><span class="rk">Lookalike</span><span class="rv">สร้างจาก <b>ลูกค้าที่เคยจูนจริง</b> (อัปเบอร์/คนทัก) หา %1–3 คนคล้ายลูกค้าเดิม</span></li>
+    </ul>
+  </div></div>`;
+
+  // COPY
+  const jobs = copyJobs(d);
+  const modeNote = d.brandMode==='each' && d.brands.length
+    ? `<div class="note-inline">🏷️ แยกแคปชั่นทีละแบรนด์: ${d.brands.length} แบรนด์ × ${d.angles.length} มุมขาย = ${jobs.length} ตัว</div>`
+    : (d.brands.length ? `<div class="note-inline">🏷️ ชูทุกแบรนด์รวมกันในแต่ละแคปชั่น</div>` : '');
+  html += `<div class="section"><div class="section-head"><span class="ico">✍️</span><h3>แคปชั่น (${jobs.length} ตัว สำหรับ A/B)</h3></div><div class="section-body">${modeNote}`;
+  if(jobs.length===0){
+    html += `<p style="color:var(--ink-soft);font-size:.9rem">ยังไม่ได้เลือกจุดขาย — เลือกอย่างน้อย 1 อันในช่อง "จุดขาย"</p>`;
+  } else {
+    jobs.forEach((job,i)=>{
+      const {hook,text}=buildCopy(job.angle, d, job.seed, job.brand); const id='ad'+i;
+      html += `<div class="ad-card">
+        <div class="ad-card-top"><span class="nm">${escapeHtml(job.label)}</span><button class="ad-copy-btn" data-copy="${id}">⧉ ก๊อป</button></div>
+        <div class="ad-copy-body"><p class="ad-copy-text" id="${id}">${textToHtml(text,hook)}</p></div>
+        <div class="ad-copy-foot">${text.length} ตัวอักษร · บรรทัดแรก ${hook.length} ตัว (FB ตัดราว 125 ตัว)</div>
+      </div>`;
+    });
+  }
+  html += `</div></div>`;
+
+  // CHECKLIST
+  const kw = d.keyword || 'จูน';
+  const checks = [
+    ['ตั้งเป้าหมายแคมเปญถูกต้อง', `เลือก "${objInfo.label}" ให้ตรงกับที่ต้องการ`],
+    ['ผูกเพจและวิธีชำระเงิน', 'ยิงจากเพจร้านจูนที่ถูกต้อง เติมเครดิตบัตรพร้อม'],
+    ['ตั้งงบและวันเริ่ม-จบ', `${num(d.budget)}฿/วัน × ${d.days}วัน = ${num(totalBudget)}฿`],
+    ['แยกแอดเซ็ตตามกลุ่มรถ', `${[...d.vehs].map(v=>L.veh[v]).join(', ')||'เลือกกลุ่มรถ'}`],
+    ['ใส่ความสนใจตามยี่ห้อ/รุ่นรถ', 'ซอยกลุ่มให้ตรงสายจูนแต่ละประเภท'],
+    ['เตรียมครีเอทีฟให้น่าเชื่อถือ', 'รูปผลไดโน่ before/after, คลิปเสียงท่อ, รีวิวลูกค้าจริง'],
+    ['วางแคปชั่นแต่ละมุมในแต่ละแอด', `สร้าง ${d.angles.length} แอดเพื่อเทสต์มุมขาย`],
+    ['ตั้งข้อความตอบแชทอัตโนมัติ', `ถามรุ่นรถ+ปีทันที + ตอบคีย์เวิร์ด "${kw}"`],
+    ['เช็กนโยบายโฆษณา FB', 'หลีกเลี่ยงคำเคลมแรงเกินจริง/การันตีตัวเลขเป๊ะ ๆ'],
+    ['ตั้งเตือนดูผลวันที่ 3', 'ดูต้นทุนต่อข้อความ + ยอดปิดจริง แล้วปรับงบ'],
+  ];
+  html += `<div class="section"><div class="section-head"><span class="ico">✅</span><h3>เช็กลิสต์ก่อนกดยิง</h3><span class="tag" id="checkCount"></span></div><div class="section-body"><ul class="check" id="checkList">`;
+  checks.forEach((c,i)=> html += `<li><input type="checkbox" id="chk${i}"><label for="chk${i}"><b>${escapeHtml(c[0])}</b><span>${escapeHtml(c[1])}</span></label></li>`);
+  html += `</ul></div></div>`;
+
+  html += `<p class="disclaimer">เครื่องมือนี้ช่วย "เตรียม" แคมเปญให้พร้อมก๊อปลง Ads Manager ไม่ได้เชื่อมต่อหรือยิงแอดในบัญชี Facebook โดยตรง การยิงจริงต้องกดยืนยันเองใน Ads Manager เสมอ · ตัวเลขประมาณการเป็นค่ากลางเพื่อวางแผนงบ ไม่ใช่การรับประกันผล · ควรเลี่ยงคำโฆษณาที่การันตีสมรรถนะเกินจริง เพราะอาจขัดนโยบายโฆษณา</p>`;
+
+  r.innerHTML=html; wireResult();
+}
+
+/* ---------- audience heuristics by vehicle ---------- */
+function audienceAge(d){
+  if(d.vehs.has('family')) return '25 – 50 ปี';
+  if(d.vehs.has('moto')) return '18 – 35 ปี';
+  if(d.vehs.has('sport')) return '20 – 40 ปี';
+  return '23 – 48 ปี';
+}
+function audienceGender(d){
+  if(d.vehs.has('family')) return 'ทุกเพศ';
+  return 'เน้นผู้ชาย (เปิดทุกเพศได้ถ้าอยากทดสอบ)';
+}
+function suggestInterests(d){
+  const out=[];
+  if(d.vehs.has('pickup')) out.push('รถกระบะ','Toyota Hilux','Ford Ranger','Isuzu D-Max','Mitsubishi Triton','รถดีเซล','ออฟโรด');
+  if(d.vehs.has('sport')) out.push('รถซิ่ง','รถแต่ง','Honda Civic','มอเตอร์สปอร์ต','แดร็ก','สนามแข่งรถ');
+  if(d.vehs.has('family')) out.push('รถยนต์','ครอบครัว','ขับรถเที่ยว','ประหยัดน้ำมัน');
+  if(d.vehs.has('moto')) out.push('บิ๊กไบค์','มอเตอร์ไซค์','Yamaha','Honda Big Bike','รถแต่งมอเตอร์ไซค์');
+  out.push('อู่ซ่อมรถ','ของแต่งรถ','จูนรถ','ECU','สมรรถนะรถยนต์');
+  return [...new Set(out)].slice(0,10);
+}
+
+/* ---------- helpers ---------- */
+function escapeHtml(s){ return String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function textToHtml(text, hook){ const esc=escapeHtml(text), eh=escapeHtml(hook); return esc.replace(eh, `<b>${eh}</b>`).replace(/\n/g,'<br>'); }
+function cpRow(label, val){ return `<div class="cp" data-cpval="${escapeHtml(val)}"><div class="cp-label">${escapeHtml(label)}</div><div class="cp-val">${escapeHtml(val)}</div><button class="cp-btn" type="button" title="ก๊อป">⧉</button></div>`; }
+function copyText(t){ if(navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t); return Promise.reject(); }
+function flash(btn, ok){ const o=btn.textContent; btn.textContent=ok; btn.classList.add('done'); setTimeout(()=>{btn.textContent=o;btn.classList.remove('done');},1500); }
+function selectEl(el){ const r=document.createRange(); r.selectNodeContents(el); const s=window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+
+function wireResult(){
+  document.querySelectorAll('.cp').forEach(row=>{
+    const btn=row.querySelector('.cp-btn');
+    btn.addEventListener('click', ()=>{ copyText(row.dataset.cpval).then(()=>{btn.classList.add('done');btn.textContent='✓';setTimeout(()=>{btn.textContent='⧉';btn.classList.remove('done');},1400);}).catch(()=>selectEl(row.querySelector('.cp-val'))); });
+  });
+  document.querySelectorAll('.ad-copy-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{ const el=document.getElementById(btn.dataset.copy); copyText(el.innerText).then(()=>flash(btn,'✓ ก๊อปแล้ว')).catch(()=>selectEl(el)); });
+  });
+  const list=document.getElementById('checkList'), cc=document.getElementById('checkCount');
+  function upd(){ const t=list.querySelectorAll('input').length, n=list.querySelectorAll('input:checked').length; cc.textContent=`${n}/${t}`; }
+  list.querySelectorAll('input').forEach(inp=> inp.addEventListener('change', ()=>{ inp.closest('li').classList.toggle('checked', inp.checked); upd(); }));
+  upd();
+  document.getElementById('copyAll').addEventListener('click', e=> copyText(buildSummary()).then(()=>flash(e.currentTarget,'✓ ก๊อปแล้ว')).catch(()=>{}));
+  document.getElementById('dlCsv').addEventListener('click', e=> copyText(buildCsv()).then(()=>flash(e.currentTarget,'✓ ก๊อป CSV แล้ว')).catch(()=>{}));
+}
+
+function buildSummary(){
+  const d=LAST; if(!d) return '';
+  const o=OBJS.find(x=>x.id===d.obj); const dc=dateCode();
+  const brandSlug=d.shop||(d.brands.length?d.brands.join('+'):'ร้านจูน');
+  const vehTxt=[...d.vehs].map(v=>L.veh[v]).join('/')||'รถ'; const tot=d.budget*d.days;
+  let s=`=== แคมเปญจูนรถ: ${brandSlug} ===\n`;
+  s+=`สิ่งที่ขาย: ${[...d.biz].map(b=>L.biz[b]).join(' + ')}\n`;
+  if(d.brands.length) s+=`แบรนด์/โปรแกรม: ${d.brands.join(', ')}\n`;
+  s+=`เป้าหมาย: ${o.label} (${o.fbObj})\n`;
+  s+=`ชื่อแคมเปญ: [${dc}] ${brandSlug} · ${vehTxt} · ${o.label}\n`;
+  s+=`งบ: ${d.budget}฿/วัน × ${d.days}วัน = ${tot}฿\n`;
+  s+=`กลุ่มรถ: ${vehTxt} · พื้นที่ ${d.area||'ทั่วประเทศ'}\n\n`;
+  copyJobs(d).forEach((job,i)=>{ const {text}=buildCopy(job.angle,d,job.seed,job.brand); s+=`--- แคปชั่น ${i+1} (${job.label}) ---\n${text}\n\n`; });
+  return s.trim();
+}
+function buildCsv(){
+  const d=LAST; if(!d) return '';
+  let rows=[['brand','angle','caption']];
+  copyJobs(d).forEach(job=>{ const {text}=buildCopy(job.angle,d,job.seed,job.brand); rows.push([job.brand||d.brands.join(' / '), L.angle[job.angle], text]); });
+  return rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+}
+
+document.getElementById('genBtn').addEventListener('click', render);
+
+/* ================= AI INTEGRATION ================= */
+/* Detect if we're running inside Electron (where direct API calls to AI work).
+   A plain browser blocks these calls via CORS, so we warn the user. */
+const IS_ELECTRON = !!(window.process && window.process.versions && window.process.versions.electron)
+  || /electron/i.test(navigator.userAgent);
+
+(function initAi(){
+  // default model
+  document.getElementById('aiModel').value = AI_PROVIDERS.find(p=>p.id===state.aiProvider).model;
+  // restore remembered key
+  try {
+    const k = localStorage.getItem('tk-aikey'); const prov = localStorage.getItem('tk-aiprov'); const mdl = localStorage.getItem('tk-aimodel');
+    if(k){ aiKey.value=k; aiRemember.checked=true; }
+    if(prov){ state.aiProvider=prov; document.querySelectorAll('#aiProviderChips .chip').forEach(x=>x.setAttribute('aria-pressed', x.dataset.id===prov)); }
+    if(mdl){ document.getElementById('aiModel').value=mdl; }
+  } catch(e){}
+  // environment note
+  const note = document.getElementById('aiEnvNote');
+  if(IS_ELECTRON){ note.textContent='✓ รันใน Electron — เรียก AI ได้โดยตรง'; note.style.color='var(--good)'; }
+  else { note.innerHTML='⚠️ ตอนนี้เปิดในเบราว์เซอร์ธรรมดา การเรียก AI อาจติด CORS — จะใช้ได้เต็มที่เมื่อ build เป็น .exe ด้วย Electron แล้ว (ดูคำอธิบายในแชท)'; }
+  // show AI button
+  document.getElementById('aiBtn').hidden = false;
+  document.getElementById('aiBtn').addEventListener('click', runAi);
+})();
+
+/* Build a focused prompt from the current form state */
+function buildAiPrompt(d){
+  const biz = [...d.biz].map(b=>L.biz[b]).join(', ');
+  const vehs = [...d.vehs].map(v=>L.veh[v]).join(', ');
+  const angles = d.angles.map(a=>L.angle[a.id]).join(', ');
+  const sells = [...d.brandSells].map(id=>{const s=BRAND_SELLS.find(x=>x.id===id);return s?s.label:null;}).filter(Boolean).join(', ');
+  const n = Math.max(1, d.angles.length);
+  return `คุณเป็นนักเขียนโฆษณา Facebook มืออาชีพสายรถยนต์/จูน ECU ในไทย เขียนภาษาไทยที่เป็นธรรมชาติ น่าเชื่อถือ ไม่เว่อร์เกินจริง และไม่ขัดนโยบายโฆษณา Facebook
+
+ข้อมูลธุรกิจ:
+- สิ่งที่ขาย: ${biz}
+- ร้าน/เพจ: ${d.shop||'(ไม่ระบุ)'}
+- แบรนด์/โปรแกรม: ${d.brands.length?d.brands.join(', '):'(ไม่ระบุ)'}
+- จุดขายของแบรนด์: ${sells||'(ไม่ระบุ)'}
+- กลุ่มรถเป้าหมาย: ${vehs}
+- จุดขายที่ต้องชู (มุมขาย): ${angles}
+- จุดเด่นเพิ่มเติม: ${d.benefit||'(ไม่ระบุ)'}
+- ให้ลูกค้าทักแชทด้วยคำว่า: "${d.keyword||'สนใจ'}"
+- พื้นที่: ${d.area||'ทั่วประเทศ'}
+
+เขียนแคปชั่นโฆษณา Facebook มา ${n} เวอร์ชัน (เวอร์ชันละมุมขายตามรายการด้านบน) แต่ละเวอร์ชัน:
+- บรรทัดแรก (hook) ต้องสะดุดตา ไม่เกิน ~120 ตัวอักษร เพราะ FB ตัดที่ "ดูเพิ่มเติม"
+- มีเนื้อหาสั้นกระชับ 2-4 บรรทัด
+- จบด้วย CTA ให้ลูกค้าพิมพ์ "${d.keyword||'สนใจ'}" ทักแชท
+- ใส่อิโมจิพอประมาณ
+
+ตอบกลับเป็น JSON เท่านั้น รูปแบบ: {"ads":[{"angle":"ชื่อมุมขาย","text":"แคปชั่นเต็ม"}]} ห้ามมีข้อความอื่นนอก JSON`;
+}
+
+function aiStatus(msg, kind){
+  let el = document.getElementById('aiStatusBox');
+  if(!el){ el = document.createElement('p'); el.id='aiStatusBox'; el.className='ai-status'; document.getElementById('aiBtn').insertAdjacentElement('beforebegin', el); }
+  el.textContent = msg; el.className = 'ai-status show ' + (kind||'');
+}
+
+async function runAi(){
+  const d = gather(); LAST = d;
+  const key = aiKey.value.trim();
+  const model = document.getElementById('aiModel').value.trim();
+  const provider = state.aiProvider;
+  const btn = document.getElementById('aiBtn');
+
+  if(!key){ aiStatus('ยังไม่ได้ใส่ API Key — เปิด "ตั้งค่า AI" แล้ววาง key ก่อน', 'err'); document.getElementById('aiBox').open=true; return; }
+  if(d.angles.length===0){ aiStatus('เลือกจุดขายอย่างน้อย 1 อันก่อน', 'err'); return; }
+
+  // remember key
+  try {
+    if(aiRemember.checked){ localStorage.setItem('tk-aikey', key); localStorage.setItem('tk-aiprov', provider); localStorage.setItem('tk-aimodel', model); }
+    else { localStorage.removeItem('tk-aikey'); localStorage.removeItem('tk-aiprov'); localStorage.removeItem('tk-aimodel'); }
+  } catch(e){}
+
+  btn.disabled = true; const orig = btn.textContent; btn.textContent = '🤖 กำลังให้ AI คิด...';
+  aiStatus('กำลังเรียก ' + (AI_PROVIDERS.find(p=>p.id===provider).label) + '...', '');
+
+  try {
+    const prompt = buildAiPrompt(d);
+    const raw = provider==='claude' ? await callClaude(key, model, prompt) : await callOpenAI(key, model, prompt);
+    const ads = parseAds(raw);
+    if(!ads.length) throw new Error('AI ตอบกลับมาแต่แกะแคปชั่นไม่ได้ ลองกดใหม่อีกครั้ง');
+    renderAiResult(ads, d);
+    aiStatus('✓ AI คิดแคปชั่นให้ ' + ads.length + ' ตัวแล้ว', 'ok');
+  } catch(err){
+    aiStatus('เรียก AI ไม่สำเร็จ: ' + (err.message||err), 'err');
+  } finally {
+    btn.disabled = false; btn.textContent = orig;
+  }
+}
+
+async function callClaude(key, model, prompt){
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method:'POST',
+    headers:{
+      'content-type':'application/json',
+      'x-api-key':key,
+      'anthropic-version':'2023-06-01',
+      'anthropic-dangerous-direct-browser-access':'true'
+    },
+    body: JSON.stringify({ model: model||'claude-sonnet-4-5', max_tokens: 2000, messages:[{role:'user', content:prompt}] })
+  });
+  if(!res.ok){ const t=await res.text(); throw new Error('HTTP '+res.status+' '+t.slice(0,200)); }
+  const data = await res.json();
+  return (data.content && data.content[0] && data.content[0].text) || '';
+}
+
+async function callOpenAI(key, model, prompt){
+  const res = await fetch('https://api.openai.com/v1/chat/completions', {
+    method:'POST',
+    headers:{ 'content-type':'application/json', 'authorization':'Bearer '+key },
+    body: JSON.stringify({ model: model||'gpt-4o', messages:[{role:'user', content:prompt}], temperature:0.9 })
+  });
+  if(!res.ok){ const t=await res.text(); throw new Error('HTTP '+res.status+' '+t.slice(0,200)); }
+  const data = await res.json();
+  return (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
+}
+
+/* pull ads[] out of the model's text (handles stray prose / code fences) */
+function parseAds(raw){
+  if(!raw) return [];
+  let t = raw.trim().replace(/^```json\s*/i,'').replace(/^```\s*/,'').replace(/```$/,'').trim();
+  // find first { ... last }
+  const s = t.indexOf('{'), e = t.lastIndexOf('}');
+  if(s>=0 && e>s) t = t.slice(s, e+1);
+  try {
+    const obj = JSON.parse(t);
+    if(Array.isArray(obj.ads)) return obj.ads.filter(a=>a && a.text);
+  } catch(e){}
+  return [];
+}
+
+let AI_ADS = null;
+function renderAiResult(ads, d){
+  AI_ADS = ads;
+  document.getElementById('emptyState').hidden = true;
+  const r = document.getElementById('result'); r.hidden = false;
+  let html = `<div class="export-bar"><button class="export-btn" id="copyAllAi">⧉ ก๊อปแคปชั่น AI ทั้งหมด</button></div>`;
+  html += `<div class="section"><div class="section-head"><span class="ico">🤖</span><h3>แคปชั่นจาก AI (${ads.length} ตัว)</h3><span class="tag">${AI_PROVIDERS.find(p=>p.id===state.aiProvider).label}</span></div><div class="section-body">`;
+  ads.forEach((ad,i)=>{
+    const text = String(ad.text||''); const id='aiad'+i;
+    const firstLine = text.split('\n')[0]||'';
+    html += `<div class="ad-card">
+      <div class="ad-card-top"><span class="nm">${escapeHtml(ad.angle||('เวอร์ชัน '+(i+1)))}</span><button class="ad-copy-btn" data-copy="${id}">⧉ ก๊อป</button></div>
+      <div class="ad-copy-body"><p class="ad-copy-text" id="${id}">${escapeHtml(text).replace(/\n/g,'<br>')}</p></div>
+      <div class="ad-copy-foot">${text.length} ตัวอักษร · บรรทัดแรก ${firstLine.length} ตัว</div>
+    </div>`;
+  });
+  html += `</div></div>`;
+  html += `<p class="disclaimer">แคปชั่นนี้สร้างโดย AI ตามข้อมูลที่กรอก ควรอ่านทวนและปรับให้ตรงแบรนด์จริงก่อนใช้ · ตรวจว่าไม่ขัดนโยบายโฆษณา Facebook โดยเฉพาะคำเคลมเรื่องสมรรถนะ · ปุ่ม "สร้างแคมเปญ (เทมเพลต)" ยังใช้ได้ตามปกติสำหรับโครงสร้าง/งบ/กลุ่มเป้าหมาย</p>`;
+  r.innerHTML = html;
+  // wire copy buttons
+  r.querySelectorAll('.ad-copy-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{ const el=document.getElementById(btn.dataset.copy); copyText(el.innerText).then(()=>flash(btn,'✓ ก๊อปแล้ว')).catch(()=>selectEl(el)); });
+  });
+  const ca = document.getElementById('copyAllAi');
+  if(ca) ca.addEventListener('click', e=>{ const all=ads.map((a,i)=>`--- ${a.angle||('เวอร์ชัน '+(i+1))} ---\n${a.text}`).join('\n\n'); copyText(all).then(()=>flash(e.currentTarget,'✓ ก๊อปแล้ว')).catch(()=>{}); });
+}
+
+/* ---------- seed: pickup diesel tuning service ---------- */
+(function seed(){
+  shop.value='';
+  brands.value='EcuTek, KESS, Dimsport';
+  benefit.value='จูนบนไดโน่จริง วัดผล before/after ทีมมีประสบการณ์';
+  price.value='3500';
+  keyword.value='จูน';
+  area.value='กรุงเทพ+ปริมณฑล';
+  render();
+})();
+</script>
+
+</body>
+</html>

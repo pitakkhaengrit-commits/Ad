@@ -1,0 +1,33 @@
+{
+  "name": "junead-kit",
+  "version": "1.0.0",
+  "description": "จูนแอด คิต - เครื่องมือสร้างแคมเปญ Facebook Ads สำหรับงานจูน ECU",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win"
+  },
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "com.junead.kit",
+    "productName": "JuneadKit",
+    "win": {
+      "target": "nsis",
+      "artifactName": "JuneadKit-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "files": [
+      "main.js",
+      "index.html",
+      "package.json"
+    ]
+  }
+}
